@@ -1,0 +1,19 @@
+# Ignore configuration variable files
+backend/.env
+# Ignore node_modules
+frontend/node_modules/
+
+# Ignore logs
+backend/logs/
+# Ignore IDE files
+.vscode/
+.idea/
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore data files
+data/
+
+# Ignore virtual environments
+venv/
