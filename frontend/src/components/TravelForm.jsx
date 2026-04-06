@@ -1,21 +1,47 @@
 import React, { useState } from 'react';
 
-const TravelForm = ({ onPlanGenerated }) => {
-    const [formData, setFormData] = useState({
+const defaultFormData = {
     startDate: '',
     endDate: '',
-    adults: 2,
-    children: 0,
+    adults: '',
+    children: '',
     budget: 'medium',
     interests: []
-    });
+};
+
+const TravelForm = ({ onPlanGenerated }) => {
+    const [formData, setFormData] = useState(defaultFormData);
 
     const handleSubmit = async (e) => {
     e.preventDefault();
-    // Aquí es donde enviaremos los datos al celiac_backend
-    console.log('Enviando a Celia:', formData);
-    // Simulación de llamada a la API
-    onPlanGenerated(formData);
+    console.log('Payload enviado al backend:', formData);
+
+    try {
+        const payload = {
+            startDate: formData.startDate,
+            endDate: formData.endDate,
+            adults: formData.adults === '' ? 2 : parseInt(formData.adults, 10),
+            children: formData.children === '' ? 0 : parseInt(formData.children, 10),
+            budget: formData.budget,
+            interests: formData.interests
+        };
+
+        const response = await fetch('http://127.0.0.1:8000/generate-travel-plan', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        console.log('Respuesta del backend:', data);
+        onPlanGenerated(data);
+    } catch (error) {
+        console.error('Error enviando datos al backend:', error);
+    } finally {
+        setFormData(defaultFormData);
+    }
     };
 
     return (
@@ -33,6 +59,7 @@ const TravelForm = ({ onPlanGenerated }) => {
                 <input
                 type="date"
                 required
+                value={formData.startDate}
                 className="w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm focus:outline-none focus:ring-2"
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                 />
@@ -42,6 +69,7 @@ const TravelForm = ({ onPlanGenerated }) => {
             <input
                 type="date"
                 required
+                value={formData.endDate}
                 className="w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
                 onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                 />
@@ -53,21 +81,25 @@ const TravelForm = ({ onPlanGenerated }) => {
             <div>
                 <label className="block text-sm font-semibold text-gray-600 mb-1">👤 Adultos</label>
                 <input
-                type="number"
-                min="1"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                placeholder="2"
                 className="w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
                 value={formData.adults}
-                onChange={(e) => setFormData({ ...formData, adults: parseInt(e.target.value, 10) || 1 })}
+                onChange={(e) => setFormData({ ...formData, adults: e.target.value.replace(/\D/g, '') })}
                 />
             </div>
             <div>
             <label className="block text-sm font-semibold text-gray-600 mb-1">🧒 Niños</label>
-            <input
-                type="number"
-                min="0"
+                <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                placeholder="0"
                 className="w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
                 value={formData.children}
-                onChange={(e) => setFormData({ ...formData, children: parseInt(e.target.value, 10) || 0 })}
+                onChange={(e) => setFormData({ ...formData, children: e.target.value.replace(/\D/g, '') })}
                 />
             </div>
         </div>
