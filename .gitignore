@@ -17,3 +17,5 @@ data/
 
 # Ignore virtual environments
 venv/
+# Ignore Python cache files
+backend/__pycache__/
